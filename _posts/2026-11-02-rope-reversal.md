@@ -78,7 +78,7 @@ Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline 
 
 #### Does the reversal model use RoPE at all?
 
-I try to 
+I try to turn off RoPE for the trained model but it significantly degrades its performance. 
 
 
 
