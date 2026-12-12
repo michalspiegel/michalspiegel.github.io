@@ -76,6 +76,8 @@ Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline 
 | 100 | 0.0000 (.020) | 0.0001 (.002) | **0.0035** (.002) | **0.0099** (.002) |
 | 200 | 0.0000 (.862) | 0.0000 (.305) | **0.0042** (.002) | **0.0051** (.002) |
 
+#### Does the reversal model use RoPE at all?
+
 
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
