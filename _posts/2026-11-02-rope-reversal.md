@@ -78,6 +78,8 @@ Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline 
 
 #### Does the reversal model use RoPE at all?
 
+I try to 
+
 
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
