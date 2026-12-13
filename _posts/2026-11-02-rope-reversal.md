@@ -78,13 +78,13 @@ Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline 
 
 #### Does the reversal model use RoPE at all?
 
-For the trained transformer weights, I analyze whether the model preserves it's performance if I substitute the RoPE rotation with identity, i.e. no rotation, in two settings: all key/query tuples, or only those corresponding to fast rotation frequencies above a set threshold.
+For the trained transformer weights, I perform a frequency-selective ablation of RoPE at inference time by disabling rotary embeddings on low-frequency channel pairs below a specific frequency threshold (setting $$\theta_i=0$$, which reduces the rotation matrix $$R_{\theta, m}$$​ to the identity matrix for those dimensions)."
 
 Additionally, I train alternative architectures for the same reversal task using the same set of hyperparameters: hyperparameter settings: `d_model = {128}, num_heads = {1, 2}, n_layers = {1, 2}, N = {10, 100, 200}` using the same Qwen3 architecture but without RoPE, only utilizing positional information emerging out of the causal mask (NoPE). 
 
 ![](/assets/images/rope_conditions%202.png)
 
-Results from the first experiment can be seen above. 1. There exists a threshold per each model which we determine empirically
+Results from the first experiment can be seen above. 1. There exists a threshold per each model which we determine empirically, such that disabling the rotation on the channel pairs below the threshold preserves full performance (left). This 2.  
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
