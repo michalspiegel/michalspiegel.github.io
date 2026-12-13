@@ -86,5 +86,9 @@ Additionally, I train alternative architectures for the same reversal task using
 
 Results from the first experiment can be seen above: **1.** There exists a threshold per each model which we determine empirically, such that disabling the rotation on the channel pairs below the threshold preserves full performance (left). This suggests the network utilizes only a specific number of top frequencies, empirical evidence suggest that this number increases with increasing input sequence length **2.**  Disabling rotation only on the single fastest frequency seems to degrade performance drastically across all models, suggesting that this is a crucial part of the learned network. **3.** Disabling rotation on all frequencies (no RoPE information at all) degrades the model to near chance accuracy.
 
+For the second experiment, I train the models only using NoPE:
+
+ However, only the architecture with 2 layers and 2 heads manage to converge.
+
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
