@@ -82,7 +82,7 @@ For the trained transformer weights, I analyze whether the model preserves it's 
 
 Additionally, I train alternative architectures for the same reversal task using the same set of hyperparameters: hyperparameter settings: `d_model = {128}, num_heads = {1, 2}, n_layers = {1, 2}, N = {10, 100, 200}` using the same Qwen3 architecture but without RoPE, only utilizing positional information emerging out of the causal mask (NoPE). 
 
-![](/assets/images/rope_conditions.png)
+![](/assets/images/rope_conditions%201.png)
 
 Results from the first experiment can be seen above. 1. 
 
