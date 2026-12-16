@@ -92,7 +92,9 @@ For the second experiment, I train the models only using NoPE:
 
  Only the architecture with 2 layers and 2 heads manage to converge. However, while the NoPE model fits the training distribution, its training dynamics are vastly different, where NoPE model takes 16x more training steps to converge and exhibits substantially larger gradient norms which partially decrease only later in training.
 
+![](/assets/images/alphabet_profile.png)
 
+Interestingly, I observe that NoPE has problems with lower alphabet sizes (determines number of unique available symbols and causes the symbols to repeat more often). Even though alphabet size is sampled uniformly during training for each training sample.
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
