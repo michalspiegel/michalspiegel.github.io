@@ -99,20 +99,15 @@ Interestingly, I observe that NoPE has problems with lower alphabet sizes (deter
 Additionally, inspecting the learned attention patterns yields notable differences between the NoPE (left) and RoPE (right) models:
 ![](/assets/images/pair_L1h0_N100_A2_bare.png)
 
-Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric 
-
-This explains why accuracy collapses for NoPE models and small alphabet sizes, when symbols repeat in a short succession, NoPE is not able to locate the correct token but instead relies on locating the current query token in the previous context and identifying it's successor. This strategy is weak because when symbols repeat a lot (small alphabet forces this repetition) this content matching produces false positives, 
-$$
-
-  c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+m_i),
-  \qquad
-  s \;=\; c-(2N+1).
-$$
-
+Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric as follows:
 $$
   \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
   \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}.
 $$
+
+
+This explains why accuracy collapses for NoPE models and small alphabet sizes, when symbols repeat in a short succession, NoPE is not able to locate the correct token but instead relies on locating the current query token in the previous context and identifying it's successor. This strategy is weak because when symbols repeat a lot (small alphabet forces this repetition) this content matching produces false positives, 
+
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
