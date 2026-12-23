@@ -100,6 +100,14 @@ Additionally, inspecting the learned attention patterns yields notable differenc
 ![](/assets/images/pair_L1h0_N100_A2_bare.png)
 
 Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric as follows:
+
+$$
+
+  c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+m_i),
+  \qquad
+  s \;=\; c-(2N+1).
+
+$$
 $$
   \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
   \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}.
