@@ -7,7 +7,7 @@ topic: Interpretability, positional encodings
 published: false
 math: true
 ---
-## What is string reversal?
+	## What is string reversal?
 For some time I have been playing around with this string reversal task where the inputs look like this:
 ```
 abcd=dcba
