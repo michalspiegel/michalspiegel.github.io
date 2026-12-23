@@ -96,7 +96,7 @@ For the second experiment, I train the models only using NoPE:
 
 Interestingly, I observe that NoPE has problems with lower alphabet sizes (determines number of unique available symbols and causes the symbols to repeat more often). Even though alphabet size is sampled uniformly during training for each training sample.
 
-Additionally, inspecting the learned attention patterns yields notable differences between the RoPE and NoPE models. Particularly, RoPE models seem to be able to  
+Additionally, inspecting the learned attention patterns yields notable differences between the RoPE and NoPE models.
 ![](/assets/images/head_compare_A16%202.png)
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
