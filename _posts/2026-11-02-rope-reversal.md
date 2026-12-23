@@ -99,7 +99,7 @@ Interestingly, I observe that NoPE has problems with lower alphabet sizes (deter
 Additionally, inspecting the learned attention patterns yields notable differences between the NoPE (left) and RoPE (right) models:
 ![](/assets/images/pair_L1h0_N100_A2_bare.png)
 
-Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, 
+Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric 
 
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
