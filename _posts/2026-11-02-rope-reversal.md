@@ -52,7 +52,9 @@ I compare the in-distribution accuracy scores on unseen samples across different
 
 ![](/assets/images/heads_grid.png)
 
-All of the trained models copy models and all the 2-layer reversal models fit the expected diagonal (copy) or anti-diagonal (reversal) attention pattern.
+All of the trained models copy models and all the 2-layer reversal models fit the expected diagonal (copy) or anti-diagonal (reversal) attention pattern. 
+
+Regarding the architectural hyperparameters, interestingly, at least a 2-layer network is necessary to fit the reversal task. It is sufficient to have a 1-layer network for the copying task. It seems that the number of attention heads is not a differentiating factor.
 
 ### Does absolute positional information leak into the residual stream? Is absolute position decodable from the residual stream?
 #### Probing experiments
@@ -76,7 +78,8 @@ Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline 
 | 100 | 0.0000 (.020) | 0.0001 (.002) | **0.0035** (.002) | **0.0099** (.002) |
 | 200 | 0.0000 (.862) | 0.0000 (.305) | **0.0042** (.002) | **0.0051** (.002) |
 
-#### Does the reversal model use RoPE at all?
+Based on the probing experiments and the aboslute-position leakage measurements,  we observe significant differences between the models trained for the copy task and the models trained for the reversal task. For the reversal tasks, we are able to decode absolute position (linearly) from the residual stream at least at 80% accuracy across all models, at the same time, we see significant differences in the absolute-position leakage scores. Therefore, I conclude that the reversal task necessitates the leakage of absolute positional information into the residual stream.
+### Does the reversal model use RoPE at all? Can a model trained with NoPE only achieve the same performance or learn the same mechanism?
 
 For the trained transformer weights, I perform a frequency-selective ablation of RoPE at inference time by disabling rotary embeddings on low-frequency channel pairs below a specific frequency threshold (setting $$\theta_i=0$$, which reduces the rotation matrix $$R_{\theta, m}$$​ to the identity matrix for those dimensions)."
 
@@ -99,47 +102,36 @@ Interestingly, I observe that NoPE has problems with lower alphabet sizes (deter
 Additionally, inspecting the learned attention patterns yields notable differences between the NoPE (left) and RoPE (right) models:
 ![](/assets/images/pair_L1h0_N100_A2_bare.png)
 
-Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric $$band_{\omega}$$ that measures how much attention scores (post-softmax) are allocated to the reference reversal pattern, where $$\omega$$ determines t 
+Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric $$band_{\omega}$$ that measures how much attention scores (post-softmax) are allocated to the reference reversal pattern, where $$\omega$$ determines the width of the pattern. 
 
 <details>
 <summary markdown="span">Exact definition of $$band_{\omega}$$</summary>
 
-$$
 
-  c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+\hat{j})
-
-$$
-
-$$
-  \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
-  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}.
-$$
-
-where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
-
+$$ c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+\hat{j}) $$
+$$ \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
 
 </details>
 
+  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}. $$
+>where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
+>
+>$$band_{\omega}$$ then measures how much of attention scores is allocated to this reversal pattern defined by the above relationship. The $$\omega$$ parameter allows us to quantify how much attention score is attributed also to the surrounding tokens, with $$\omega = 0$$ we reproduce the exact reversal reference pattern, with $$\omega = 1$$ we measure how much attention score is attributed also to the directly neighbouring tokens (left and right of the correct). This parameter could also be called *band* or *width* and will help us quantify how precise are the positional mechanisms learned by RoPE and NoPE reversal models. 
 
-This explains why accuracy collapses for NoPE models and small alphabet sizes, when symbols repeat in a short succession, NoPE is not able to locate the correct token but instead relies on locating the current query token in the previous context and identifying it's successor. This strategy is weak because when symbols repeat a lot (small alphabet forces this repetition) this content matching produces false positives, 
+| PE   |   N | head |        ±0 |    ±1 |        ±2 |    ±3 |    ±4 |        ±5 |   ±10 |
+| :--- | --: | :--- | --------: | ----: | --------: | ----: | ----: | --------: | ----: |
+| RoPE | 100 | L1h1 | **0.750** | 0.871 |     0.876 | 0.876 | 0.877 |     0.877 | 0.881 |
+| RoPE | 200 | L1h1 | **0.773** | 0.844 |     0.852 | 0.853 | 0.855 |     0.859 | 0.870 |
+| NoPE | 100 | L1h0 |     0.188 | 0.520 | **0.754** | 0.878 | 0.933 |     0.954 | 0.962 |
+| NoPE | 200 | L1h0 |     0.093 | 0.257 |     0.401 | 0.529 | 0.640 | **0.731** | 0.953 |
+In the above table, you can observe that the RoPE-based models learn to pinpoint the correct token much more sharply, attributing 0.75-0.77 (per query) of post-softmax attention scores to the correct (reversal pattern) token, while the NoPE-based models struggle, cannot differentiate between neighbouring tokens, NoPE models reach a similar score to RoPE $$band_0$$ only at band 2 (`N=100`) and band 5 (`N=200`).
 
-<details>
-<summary markdown="span">Exact definition of $$band_{\omega}$$</summary>
+This suggests why accuracy collapses for NoPE models on small alphabet sizes, when symbols repeat in a short succession, NoPE model is not able to differentiate between their positions. 
 
-First paragraph, with math like $$z_k$$.
-
-Second paragraph, plus a list:
-- one
-- two
-
-```python
-print("code works too")
-```
-
-</details>
-
-
+Based on these experiments, I argue that RoPE is crucial for the model to learn a robust reversal mechanism.
+### S
 
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
 [^2]: [Where does Absolute Position come from in decoder-only Transformers?](https://arxiv.org/abs/2606.06160)(Ruscio et al., 2026)
+
