@@ -99,22 +99,46 @@ Interestingly, I observe that NoPE has problems with lower alphabet sizes (deter
 Additionally, inspecting the learned attention patterns yields notable differences between the NoPE (left) and RoPE (right) models:
 ![](/assets/images/pair_L1h0_N100_A2_bare.png)
 
-Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric $$band_{\omega}$$ that measures how much attention scores (post-softmax) are allocated to the reference reversal pattern, where $$\omega$$ determines the width of the pattern. 
+Particularly, RoPE is able to learn a much more precise representation of the reversal pattern, while NoPE only learns to locate the correct previous token only approximatively by -/+ 10 tokens. I compute the exact metric $$band_{\omega}$$ that measures how much attention scores (post-softmax) are allocated to the reference reversal pattern, where $$\omega$$ determines t 
 
 <details>
 <summary markdown="span">Exact definition of $$band_{\omega}$$</summary>
 
+$$
 
-$$ c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+\hat{j}) $$
-$$ \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
+  c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+\hat{j})
+
+$$
+
+$$
+  \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
+  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}.
+$$
+
+where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
+
 
 </details>
 
-  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}. $$
->where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
->$$band_{\omega}$$ then measures how much of attention scores is allocated to this reversal pattern defined by the above relationship. The $$\omega$$ parameter allows us to 
 
 This explains why accuracy collapses for NoPE models and small alphabet sizes, when symbols repeat in a short succession, NoPE is not able to locate the correct token but instead relies on locating the current query token in the previous context and identifying it's successor. This strategy is weak because when symbols repeat a lot (small alphabet forces this repetition) this content matching produces false positives, 
+
+<details>
+<summary markdown="span">Exact definition of $$band_{\omega}$$</summary>
+
+First paragraph, with math like $$z_k$$.
+
+Second paragraph, plus a list:
+- one
+- two
+
+```python
+print("code works too")
+```
+
+</details>
+
+
 
 
 [^1]: [Attend or Perish: Benchmarking Attention on Algorithmic Reasoning](https://aclanthology.org/2026.blackboxnlp-1.41.pdf) (Spiegel et al., 2026) 
