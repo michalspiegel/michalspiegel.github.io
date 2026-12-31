@@ -519,6 +519,57 @@ footer {
   overflow-y: hidden;
 }
 
+.article-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 2em auto;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-body th,
+.article-body td {
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.article-body thead th {
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: bottom;
+}
+
+.article-body tbody td {
+  border-bottom: 1px solid var(--line);
+}
+
+.article-body tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.article-body tbody tr:hover td {
+  background: var(--surface);
+}
+
+.article-body td strong {
+  color: var(--accent-dark);
+}
+
+.article-body details table {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .article-body img {
   display: block;
   max-width: 100%;
