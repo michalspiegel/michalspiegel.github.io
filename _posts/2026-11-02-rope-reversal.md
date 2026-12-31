@@ -69,7 +69,9 @@ On the other hand, the models trained on the reversal task exhibit close to 80% 
 #### What positional information do learned attention heads depend on?
 
 Inspired by [^2], we measure absolute-position leakage in attention pre-softmax scores as the following:
+
 $$\Delta R^2 = R^2_{\text{full}} - R^2_{\text{base}}$$
+
 Where $$R^2_{\text{base}}$$ is saturated relative-offset baseline. The baseline is a linear model predicting $$ℓ_{ij}=f(i−j)+ε$$ with $$f$$ fit as one free parameter per distinct value of $$i−j$$. The full model adds mean-centered $$i$$ and $$j$$ as continuous predictors. We compute the leakage metric on the layer 2 heads of all copy and reversal models. Values are the maximum over final-layer heads; permutation p-values (500 resamples) in parentheses. Below you can see the results:
 
 | $$N$$ |  copy, 1 head | copy, 2 heads |  reversal, 1 head | reversal, 2 heads |
@@ -109,14 +111,16 @@ Particularly, RoPE is able to learn a much more precise representation of the re
 
 
 $$ c \;=\; \operatorname*{mode}_{i\in\mathcal{R}}\,(i+\hat{j}) $$
+
 $$ \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
+  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}. $$
+
+where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
+
+$$band_{\omega}$$ then measures how much of attention scores is allocated to this reversal pattern defined by the above relationship. The $$\omega$$ parameter allows us to quantify how much attention score is attributed also to the surrounding tokens, with $$\omega = 0$$ we reproduce the exact reversal reference pattern, with $$\omega = 1$$ we measure how much attention score is attributed also to the directly neighbouring tokens (left and right of the correct). This parameter could also be called *band* or *width* and will help us quantify how precise are the positional mechanisms learned by RoPE and NoPE reversal models. 
 
 </details>
 
-  \sum_{i\in\mathcal{R}} \;\sum_{\substack{j=0 \\ \vert \,j-(c-i)\,\vert \le w}}^{L-1} A_{ij}. $$
->where $$\mathcal{R}$$ is the set of output tokens of the reversed sequence excluding control tokens `[SEP]` and `[EOS]`. The reversal attention pattern must satisfy that for each query $$i \in \mathcal{R}$$ and the $$\hat{j} = argmax_{j}{(A_{ij})}$$ where $$\hat{j}$$ is the key index with the largest attention score for that particular query $$i$$,then the sum $$i + \hat{j} = c$$ must be fixed and equal to some constant $$c$$. Above, we compute it by taking the mode, the most common value of $$i + \hat{j}$$  per each $$i \in \mathcal{R}$$ in the attention score matrices produced by the specific model ($$A_{ij}$$). We use this estimated constant to define a boolean mask of the reversal pattern using the predicate: $$j-(c-i) = 0$$, where $$i, j$$ are rows and columns (queries and keys) of the attention score matrix ($$A_{ij}$$). 
->
->$$band_{\omega}$$ then measures how much of attention scores is allocated to this reversal pattern defined by the above relationship. The $$\omega$$ parameter allows us to quantify how much attention score is attributed also to the surrounding tokens, with $$\omega = 0$$ we reproduce the exact reversal reference pattern, with $$\omega = 1$$ we measure how much attention score is attributed also to the directly neighbouring tokens (left and right of the correct). This parameter could also be called *band* or *width* and will help us quantify how precise are the positional mechanisms learned by RoPE and NoPE reversal models. 
 
 | PE   |   N | head |        ±0 |    ±1 |        ±2 |    ±3 |    ±4 |        ±5 |   ±10 |
 | :--- | --: | :--- | --------: | ----: | --------: | ----: | ----: | --------: | ----: |
@@ -124,6 +128,7 @@ $$ \mathrm{band}_w \;=\; \frac{1}{\vert \mathcal{R}\vert }
 | RoPE | 200 | L1h1 | **0.773** | 0.844 |     0.852 | 0.853 | 0.855 |     0.859 | 0.870 |
 | NoPE | 100 | L1h0 |     0.188 | 0.520 | **0.754** | 0.878 | 0.933 |     0.954 | 0.962 |
 | NoPE | 200 | L1h0 |     0.093 | 0.257 |     0.401 | 0.529 | 0.640 | **0.731** | 0.953 |
+
 In the above table, you can observe that the RoPE-based models learn to pinpoint the correct token much more sharply, attributing 0.75-0.77 (per query) of post-softmax attention scores to the correct (reversal pattern) token, while the NoPE-based models struggle, cannot differentiate between neighbouring tokens, NoPE models reach a similar score to RoPE $$band_0$$ only at band 2 (`N=100`) and band 5 (`N=200`).
 
 This suggests why accuracy collapses for NoPE models on small alphabet sizes, when symbols repeat in a short succession, NoPE model is not able to differentiate between their positions. 
